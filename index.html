@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Game Sebut Haiwan</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #e0f7ff;
+  text-align: center;
+}
+
+h1 {
+  background: linear-gradient(90deg, #4cc9f0, #4895ef);
+  color: white;
+  padding: 15px;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 25px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.emoji {
+  font-size: 80px;
+}
+
+.word {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+button {
+  font-size: 22px;
+  padding: 15px 25px;
+  border: none;
+  border-radius: 15px;
+  background: #ffd60a;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ffc300;
+}
+
+/* FULL SCREEN POPUP */
+#popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  animation: fadeIn 0.2s ease;
+}
+
+#popupContent {
+  padding: 60px;
+  border-radius: 35px;
+  font-size: 55px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.5); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎤 Sebut Nama Haiwan</h1>
+
+<div class="container"></div>
+
+<!-- POPUP -->
+<div id="popup">
+  <div id="popupContent"></div>
+</div>
+
+<!-- AUDIO -->
+<audio id="successSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3f5b7f6c2b.mp3?filename=clapping-6474.mp3"></audio>
+<audio id="failSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7b1c6c2c6a.mp3?filename=aww-124103.mp3"></audio>
+
+<script>
+const animals = [
+  {name:"kucing", emoji:"🐱"},
+  {name:"gajah", emoji:"🐘"},
+  {name:"arnab", emoji:"🐰"},
+  {name:"monyet", emoji:"🐒"},
+  {name:"ikan", emoji:"🐟"},
+  {name:"anjing", emoji:"🐶"},
+  {name:"kuda", emoji:"🐴"},
+  {name:"semut", emoji:"🐜"},
+  {name:"panda", emoji:"🐼"},
+  {name:"singa", emoji:"🦁"}
+];
+
+function createCards(){
+  const container = document.querySelector(".container");
+
+  animals.forEach(animal => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="emoji">${animal.emoji}</div>
+      <div class="word">${animal.name}</div>
+      <button onclick="startListening('${animal.name}')">🎤 Sebut</button>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function showPopup(message, color, type) {
+  const popup = document.getElementById("popup");
+  const content = document.getElementById("popupContent");
+
+  popup.style.display = "flex";
+  popup.style.background = color;
+
+  if (type === "success") {
+    content.innerHTML = "🎉👏✨<br>" + message + "<br>🌟";
+    document.getElementById("successSound").play();
+  } else {
+    content.innerHTML = "😢💪<br>" + message + "<br>✨ Cuba lagi!";
+    document.getElementById("failSound").play();
+  }
+
+  setTimeout(() => {
+    popup.style.display = "none";
+  }, 1500);
+}
+
+function startListening(correctWord) {
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Guna Google Chrome untuk suara.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "ms-MY";
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    let speech = event.results[0][0].transcript.toLowerCase().trim();
+
+    if (speech.includes(correctWord)) {
+      showPopup("Pandai! Bagus!", "rgba(0,200,0,0.9)", "success");
+    } else {
+      showPopup("Cuba lagi ya!", "rgba(200,0,0,0.9)", "fail");
+    }
+  };
+}
+
+createCards();
+</script>
+
+</body>
+</html>
